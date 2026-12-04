@@ -1,11 +1,16 @@
 @echo off
 chcp 65001 >nul
+set "PYTHONUTF8=1"
+set "PYTHONIOENCODING=utf-8"
 cd /d "%~dp0"
 title Pindai uji coba gratis Pro saja
+
 set "PY="
-for %%P in (py.exe) do if not defined PY if exist "%%~$PATH:P" set "PY=py -3"
+if exist ".venv\Scripts\python.exe" set "PY=.venv\Scripts\python.exe"
+if not defined PY for %%P in (py.exe) do if not defined PY if exist "%%~$PATH:P" set "PY=py -3"
 if not defined PY for %%P in (python.exe) do if not defined PY if exist "%%~$PATH:P" set "PY=python"
 if not defined PY ( echo [X] Python tidak ditemukan. & pause & exit /b 1 )
+
 echo Hanya memindai. Halaman checkout tidak akan dibuka.
 echo.
 echo --- Perangkat online ---

@@ -147,9 +147,10 @@ def _download_fast(url, target_path, connections=8):
     # 2. Gunakan curl paralel (range download) jika curl tersedia dan server mendukung Range
     curl = shutil.which("curl")
     if curl:
+        curl_base = [curl] if sys.platform == "win32" else [curl, "--http2"]
         try:
             head = subprocess.run(
-                [curl, "-sIL", "--http2", url],
+                [*curl_base, "-sIL", url],
                 capture_output=True, text=True, timeout=30,
             ).stdout
             size = 0
@@ -171,7 +172,7 @@ def _download_fast(url, target_path, connections=8):
                 def fetch_part(idx, start, end):
                     part_file = target_path.with_suffix(".part%d" % idx)
                     r = subprocess.run([
-                        curl, "-sSL", "--http2", "--retry", "3",
+                        *curl_base, "-sSL", "--retry", "3",
                         "--range", "%d-%d" % (start, end),
                         "-o", str(part_file), url,
                     ], timeout=300)
@@ -208,7 +209,7 @@ def _download_fast(url, target_path, connections=8):
 
         # Fallback: curl tunggal dengan resume dan progress bar
         note("Mengunduh dengan curl (mendukung resume)...")
-        res = subprocess.run([curl, "-L", "--http2", "-C", "-", "--progress-bar", "-o", str(target_path), url])
+        res = subprocess.run([*curl_base, "-L", "-C", "-", "--progress-bar", "-o", str(target_path), url])
         if res.returncode == 0 and target_path.is_file() and target_path.stat().st_size > 0:
             return
 

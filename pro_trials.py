@@ -83,6 +83,11 @@ def months_label(months):
 def adb_path():
     candidates = [
         os.environ.get("ADB_PATH", ""),
+        r"C:\Program Files\Netease\MuMuPlayer-12.0\shell\adb.exe",
+        r"C:\Program Files\Netease\MuMuPlayerGlobal-12.0\shell\adb.exe",
+        r"C:\Program Files\Netease\MuMu\emulator\nemu\vmonitor\bin\adb_server.exe",
+        r"C:\Program Files\Netease\MuMu\nx_main\adb.exe",
+        r"C:\Program Files (x86)\Netease\MuMuPlayer-12.0\shell\adb.exe",
         "C:\\Users\\%s\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe" % os.environ.get("USERNAME", ""),
         os.path.expanduser("~/Library/Android/sdk/platform-tools/adb"),
         "/opt/homebrew/bin/adb",

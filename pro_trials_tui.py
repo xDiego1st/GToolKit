@@ -44,7 +44,10 @@ def _ensure_venv_python() -> None:
                 import textual  # noqa: F401
                 return
             except ModuleNotFoundError:
-                os.execv(str(candidate), [str(candidate), str(Path(__file__).resolve()), *sys.argv[1:]])
+                cmd = [str(candidate), str(Path(__file__).resolve()), *sys.argv[1:]]
+                if sys.platform == "win32":
+                    sys.exit(subprocess.call(cmd))
+                os.execv(str(candidate), cmd)
 
 
 _ensure_venv_python()
