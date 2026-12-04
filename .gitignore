@@ -1,0 +1,11 @@
+.venv/
+.venv16/
+__pycache__/
+*.pyc
+_plan_a_lib/cache/
+_plan_a_lib/__pycache__/
+multiline-ultra-report/
+.runtime/
+.DS_Store
+*.zip
+*.part*
