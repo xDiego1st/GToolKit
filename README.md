@@ -2,7 +2,7 @@
 
 🌐 **Bahasa / Language:** **🇮🇩 Bahasa Indonesia** · [**🇬🇧 English**](README.en.md)
 
-[Fitur Utama](#fitur-utama) · [Persiapan & Prasyarat](#1-persiapan--prasyarat) · [Setup VPN USA & Mulai Cepat](#2-instalasi-setup-vpn-usa--mulai-cepat) · [Alur 3 Tahap Plan A](#3-alur-3-tahap-plan-a--poin-pengecekan-manual) · [Panduan Dasbor TUI](#4-panduan-penggunaan-dasbor-tui--pintasan-keyboard) · [Mode CLI](#5-mode-cli-lanjutan-run_mumush) · [Pemecahan Masalah](#6-pemecahan-masalah-ringkas) · [Struktur Proyek](#7-struktur-proyek)
+[Fitur Utama](#fitur-utama) · [Persiapan & Prasyarat](#1-persiapan--prasyarat) · [Setup VPN USA & Mulai Cepat](#2-instalasi-setup-vpn-usa--mulai-cepat) · [Alur 3 Tahap Plan A](#3-alur-3-tahap-plan-a--poin-pengecekan-manual) · [Panduan Dasbor TUI](#4-panduan-penggunaan-dasbor-tui--pintasan-keyboard) · [Mode CLI](#5-mode-cli-lanjutan-run_mumush) · [Pemecahan Masalah](#6-pemecahan-masalah-ringkas) · [Struktur Proyek](#7-struktur-proyek) · [Kredit & Referensi](#8-kredit--referensi)
 
 **GToolKit** adalah perangkat utilitas terminal modern berbasis **Textual** (dwibahasa **Indonesia / English**) untuk menjalankan alur terpandu 3 tahap (**Plan A**) menggunakan **Google Play Billing 9.1.0** *Multi-line Subscription* dan API penggantian tingkat item. Aplikasi ini dilengkapi deteksi & koneksi otomatis **MuMu Player ADB**, integrasi **Frida 16.x**, pengaturan bahasa MuMu Player otomatis, manajemen multi-akun terisolasi, serta konsol log teknis realtime dalam satu pintu masuk Bash (`./run_mumu.sh`).
 
@@ -225,3 +225,18 @@ Selain dasbor TUI, seluruh operasi GToolKit dapat dijalankan langsung dari termi
 └── tests/
     └── test_gtoolkit.py            # Suite uji unit offline (mock)
 ```
+
+---
+
+## 8. Kredit & Referensi
+
+Proyek **GToolKit** ini merupakan hasil pengembangan & modifikasi yang terinspirasi serta merujuk pada karya dan panduan berikut:
+
+| Sumber | Keterangan | Tautan |
+| :--- | :--- | :--- |
+| **Proyek Asal (Upstream)** | Basis skrip & konsep inti Google Play Billing 9.1.0 Multi-line Subscription yang dimodifikasi dan dikembangkan lebih lanjut pada repositori ini | [**florianjsun/google-one-multiline**](https://github.com/florianjsun/google-one-multiline) |
+| **Tutorial & Panduan** | Panduan langkah demi langkah dan referensi alur kerja yang menjadi acuan penyusunan proyek ini | [**OpenOrigin — Tutorial (#620)**](https://openorigin.link/msg?id=620) |
+
+> [!NOTE]
+> Terima kasih sebesar-besarnya kepada pengembang asli [**florianjsun/google-one-multiline**](https://github.com/florianjsun/google-one-multiline) serta penyusun panduan di [**OpenOrigin (#620)**](https://openorigin.link/msg?id=620) atas kontribusi dan dokumentasinya.
+

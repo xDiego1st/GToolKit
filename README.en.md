@@ -2,7 +2,7 @@
 
 🌐 **Language / Bahasa:** [**🇮🇩 Bahasa Indonesia**](README.md) · **🇬🇧 English**
 
-[Key Features](#key-features) · [Prerequisites](#1-prerequisites--requirements) · [USA VPN Setup & Quick Start](#2-installation-usa-vpn-setup--quick-start) · [3-Stage Plan A Flow](#3-3-stage-workflow-plan-a--manual-checkout-verification) · [TUI Dashboard Guide](#4-tui-dashboard-guide--keyboard-shortcuts) · [CLI Mode](#5-advanced-cli-mode-run_mumush) · [Troubleshooting](#6-quick-troubleshooting) · [Project Structure](#7-project-structure)
+[Key Features](#key-features) · [Prerequisites](#1-prerequisites--requirements) · [USA VPN Setup & Quick Start](#2-installation-usa-vpn-setup--quick-start) · [3-Stage Plan A Flow](#3-3-stage-workflow-plan-a--manual-checkout-verification) · [TUI Dashboard Guide](#4-tui-dashboard-guide--keyboard-shortcuts) · [CLI Mode](#5-advanced-cli-mode-run_mumush) · [Troubleshooting](#6-quick-troubleshooting) · [Project Structure](#7-project-structure) · [Credits & Acknowledgements](#8-credits--acknowledgements)
 
 **GToolKit** is a modern **Textual** terminal utility (bilingual **English / Bahasa Indonesia**) for executing a guided 3-stage (**Plan A**) workflow based on **Google Play Billing 9.1.0** *Multi-line Subscriptions* and item-level replacement APIs. It features automatic **MuMu Player ADB** detection & recovery, **Frida 16.x** integration, one-click MuMu Player language switching, isolated multi-account state management, and a realtime technical log console via a single Bash entrypoint (`./run_mumu.sh`).
 
@@ -225,3 +225,18 @@ Every GToolKit operation can also be executed directly from the command line:
 └── tests/
     └── test_gtoolkit.py            # Offline unit test suite (mocked)
 ```
+
+---
+
+## 8. Credits & Acknowledgements
+
+**GToolKit** is a modified and extended project built upon the original work and reference tutorial below:
+
+| Source | Description | Link |
+| :--- | :--- | :--- |
+| **Original Project (Upstream)** | Base Google Play Billing 9.1.0 Multi-line Subscription project modified and expanded into this toolkit | [**florianjsun/google-one-multiline**](https://github.com/florianjsun/google-one-multiline) |
+| **Tutorial & Guide** | Reference walkthrough and tutorial used as the foundation for this workflow | [**OpenOrigin — Tutorial (#620)**](https://openorigin.link/msg?id=620) |
+
+> [!NOTE]
+> Special thanks to the original author of [**florianjsun/google-one-multiline**](https://github.com/florianjsun/google-one-multiline) and the tutorial author at [**OpenOrigin (#620)**](https://openorigin.link/msg?id=620) for sharing their work and documentation.
+
