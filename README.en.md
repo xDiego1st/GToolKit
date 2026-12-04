@@ -44,7 +44,8 @@
 | **MuMu Player (Emulator)** | **MuMu Player** with **ROOT** & **ADB Debugging** enabled — download at [**xmac.store — MuMu Player**](https://xmac.store/app?keywords=mumu+player) |
 | **Python** | **Python 3.9+** (3.11+ recommended); `.venv` and dependencies are managed automatically by `./run_mumu.sh` |
 | **ADB (`platform-tools`)** | `adb` available in `PATH` (e.g. `brew install android-platform-tools` on macOS) or set the `ADB_PATH` environment variable |
-| **Android Apps** | **Google Play Store** (`com.android.vending`) and **Google One** (`com.google.android.apps.subscriptions.red`) installed & signed into your target Google account with a payment method attached |
+| **Android Apps** | **Google Play Store** (`com.android.vending`) and **Google One** (`com.google.android.apps.subscriptions.red`) installed & signed into your target Google account |
+| **Payment Method (Verified)** | Ensure your Google account is linked to an **active, verified payment method** — supports **all Google Play payment methods** including **DANA, ShopeePay, GoPay, VCC (*Virtual Credit Cards*), Debit/Credit Cards, etc.** |
 | **Python Dependencies** | `frida>=16,<17`, `textual>=0.80.0`, `rich>=13.7.0` (auto-installed from `requirements.txt`) |
 | **Primary Launcher** | `./run_mumu.sh` |
 
@@ -56,7 +57,7 @@
 
 1. Download **MuMu Player** from [**xmac.store — MuMu Player**](https://xmac.store/app?keywords=mumu+player).
 2. Open your MuMu Player Android device settings and enable **ROOT** and **ADB Debugging**.
-3. Ensure **Google Play Store** and **Google One** are installed and signed into your target Google account.
+3. Ensure **Google Play Store** and **Google One** are installed, signed into your target Google account, and linked to a **verified payment method** (supports all payment methods: **DANA, ShopeePay, GoPay, VCC, Debit/Credit Cards, etc.**).
 
 ### Step 2 — Connect to a USA VPN with WireGuard (Required)
 
