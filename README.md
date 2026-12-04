@@ -18,6 +18,7 @@
 
 - **Antarmuka TUI Modern *Cyber-Slate* (Dwibahasa ID / EN)** — Dasbor Textual responsif bergaya modern dengan kartu telemetri perangkat & akun, daftar progres tahapan di bilah kiri, kartu status langsung, konsol log teknis berwarna, serta pergantian bahasa seketika (**Indonesia ↔ English**, pintasan `l`) termasuk terjemahan log runtime.
 - **Koneksi & Pemulihan Otomatis MuMu Player ADB (`⚡ ADB` / `a`)** — Mendeteksi instance MuMu Player secara otomatis (melalui `mumutool` di macOS maupun pemindaian port emulator `16384`, `16416`, `7555`, `5555`), menangani status `offline`, memverifikasi akses **ROOT**, serta menyiapkan & menjalankan `frida-server` 16.x sesuai ABI perangkat.
+- **Pengaturan Bahasa MuMu Player Otomatis (`🌐 Bahasa MuMu` / `m`)** — Ubah bahasa antarmuka aplikasi **MuMu Player macOS** (dari Mandarin `zh-Hans` ke **English** melalui `AppleLanguages`) sekaligus ubah bahasa sistem **Android di dalam MuMu** (**Bahasa Indonesia `id-ID`** / **English `en-US`**) secara langsung via ADB Root / Frida tanpa perlu mencari menu pengaturan berbahasa Mandarin.
 - **Otomasi Terpandu 3 Tahap Billing 9.1.0 (`Plan A`)** — Menyusun parameter langganan multi-baris (`initial` → `add-ultra` → `strip-base`) dengan modul Billing lokal `modules/module_910.apk`, verifikasi pesanan langsung ke `library.db`, serta sinkronisasi & pemulihan status otomatis (`[sync]`) jika perangkat sudah memiliki langganan aktif dari tahap sebelumnya.
 - **Manajemen Multi-Akun Terisolasi (`◆ Akun` / `k`)** — Setiap akun memiliki berkas status terpisah di `multiline-ultra-report/<alias>.json` untuk menyimpan `purchaseToken`, `offer_tokens`, dan riwayat tahapan, dilengkapi pilihan paket dasar interaktif atau SKU kustom serta pemilihan port/perangkat MuMu ADB.
 - **Pemeriksaan Lingkungan & Uji Mandiri Offline (`envcheck`, `selftest`, `cleanup`)** — Memvalidasi Python, Frida 16.x, ADB, MuMu Player, ROOT, Google Play Store, Google One, dan integritas `modules/module_910.apk`, serta membersihkan proses Frida & cache sementara tanpa menghapus berkas status akun.
@@ -66,6 +67,7 @@
    ./run_mumu.sh --en               # Buka TUI langsung dalam Bahasa Inggris
    ./run_mumu.sh --id               # Buka TUI dalam Bahasa Indonesia
    ./run_mumu.sh envcheck           # Cek & perbaiki lingkungan (ADB, ROOT, Frida, APK)
+   ./run_mumu.sh mumu-lang          # Atur bahasa MuMu Player (macOS -> EN & Android -> ID/EN)
    ./run_mumu.sh inspect            # Cek Offer & langganan aktif (read-only, tanpa checkout)
    ./run_mumu.sh selftest           # Uji mandiri offline (uji unit + kompilasi + integritas APK)
    ./run_mumu.sh cleanup            # Hentikan Frida di perangkat & bersihkan cache sementara
@@ -107,12 +109,22 @@ Setelah lembar checkout Google Play terbuka di MuMu Player, GToolKit menampilkan
 
 4. Untuk mengelola banyak akun Google, klik **`◆ Akun`** (pintasan `k`) agar Anda dapat mengganti alias akun (file JSON terpisah), menetapkan SKU paket dasar opsional, atau memilih port/serial MuMu ADB.
 
+### Pengaturan Bahasa MuMu Player (`🌐 Bahasa MuMu` / `m`)
+
+MuMu Player di macOS secara bawaan sering tampil dalam bahasa Mandarin (`zh-Hans`) baik pada antarmuka aplikasi maupun sistem Android di dalamnya. Klik **`🌐 Bahasa MuMu`** di bilah kiri (atau tekan pintasan **`m`** di footer) untuk membuka modal pengaturan bahasa:
+
+![Modal Pengaturan Bahasa MuMu Player](images/terminal-ui-mumu-language.png)
+
+- **Bahasa Sistem Android di dalam MuMu**: Mendukung **Bahasa Indonesia (`id-ID`)**, **English (`en-US`)**, atau **中文 (`zh-CN`)** — diterapkan langsung melalui ADB Root (`persist.sys.locale`, `system_locales`, `cmd locale` / `LocalePicker` via Frida) lalu memuat ulang Google Play Store & Google One.
+- **Bahasa Aplikasi MuMu Player macOS**: Mengatur `AppleLanguages` pada `com.netease.mumu.nemux` dan `com.netease.mumu.nemux.emulator` ke **English (`en`)** agar menu dan toolbar MuMu tidak lagi berbahasa Mandarin.
+
 ### Pintasan Keyboard di Dalam TUI
 
 | Tombol | Aksi | Keterangan |
 | :---: | :--- | :--- |
 | **`g`** | **Panduan** | Membuka modal panduan penggunaan (tersedia di footer) |
-| **`l`** | **Bahasa (ID / EN)** | Ganti bahasa **Indonesia ↔ English** secara langsung termasuk seluruh log realtime |
+| **`l`** | **Bahasa TUI (ID / EN)** | Ganti bahasa antarmuka **GToolKit** (`Indonesia ↔ English`) termasuk seluruh log realtime |
+| **`m`** | **Bahasa MuMu** | Membuka modal pengaturan bahasa **MuMu Player** (aplikasi macOS & sistem Android) |
 | **`a`** | **Sambung ADB** | Menyambungkan atau memulihkan koneksi **MuMu Player ADB** |
 | **`k`** | **Akun & MuMu** | Membuka modal konfigurasi alias akun, status tersimpan, SKU dasar, dan port/perangkat |
 | **`d`** | **Log Teknis** | Menampilkan atau menyembunyikan panel **Log Teknis Realtime** |
@@ -130,9 +142,11 @@ Selain dasbor TUI, seluruh operasi GToolKit dapat dijalankan langsung dari termi
 ./run_mumu.sh tui --alias acc1 --base-sku g1.100gb --serial 127.0.0.1:16384 --lang id
 ./run_mumu.sh --en --alias acc2
 
-# Pemeriksaan lingkungan & inspeksi tanpa transaksi
+# Pemeriksaan lingkungan, bahasa MuMu, & inspeksi tanpa transaksi
 ./run_mumu.sh envcheck
 ./run_mumu.sh envcheck --skip-device
+./run_mumu.sh mumu-lang --android id-ID --host en
+./run_mumu.sh mumu-lang --android en-US --host en
 ./run_mumu.sh inspect
 ./run_mumu.sh inspect --serial 127.0.0.1:16384
 
@@ -176,6 +190,7 @@ Selain dasbor TUI, seluruh operasi GToolKit dapat dijalankan langsung dari termi
 │   └── tools.py                    # Utilitas envcheck, selftest, dan cleanup
 ├── images/
 │   ├── terminal-ui-overview.png            # Tangkapan layar dasbor utama GToolKit
+│   ├── terminal-ui-mumu-language.png       # Tangkapan layar modal pengaturan bahasa MuMu
 │   ├── terminal-ui-step-picker.png         # Tangkapan layar pemilih langkah manual
 │   └── terminal-ui-checkout-confirm.png    # Tangkapan layar modal konfirmasi checkout
 ├── modules/

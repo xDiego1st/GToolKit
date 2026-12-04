@@ -2,10 +2,12 @@
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -17,6 +19,19 @@ PREFERRED_SERIAL = os.environ.get("ADB_SERIAL", "").strip() or None
 FRIDA_PROCESS = None
 
 MUMU_PORTS = ("16384", "16416", "16448", "7555", "5555", "62001", "21503")
+
+MUMU_MAC_BUNDLES = (
+    "com.netease.mumu.nemux",
+    "com.netease.mumu.nemux.emulator",
+)
+
+ANDROID_LOCALE_PRESETS = {
+    "id-ID": ("id", "ID", "id-ID,en-US"),
+    "en-US": ("en", "US", "en-US"),
+    "zh-CN": ("zh", "CN", "zh-CN"),
+}
+
+MUMU_HOST_LANGS = ("en", "zh-Hans", "zh-Hant", "ja", "ko")
 
 ADB_CANDIDATES = [
     os.environ.get("ADB_PATH", ""),
@@ -271,6 +286,8 @@ def inspect_adb_status(preferred_serial=None, auto_connect_mumu=False, lang="id"
         "model": "",
         "android_version": "",
         "abi": "",
+        "locale": "",
+        "host_lang": get_mumu_host_language(),
         "root": False,
         "has_play": False,
         "has_g1": False,
@@ -331,7 +348,9 @@ def inspect_adb_status(preferred_serial=None, auto_connect_mumu=False, lang="id"
             "id; echo __SEP__; "
             "getprop ro.build.version.release; echo __SEP__; "
             "getprop ro.product.cpu.abi; echo __SEP__; "
-            "pm list packages"
+            "pm list packages; echo __SEP__; "
+            "getprop persist.sys.locale; echo __SEP__; "
+            "getprop ro.product.locale"
         ),
         timeout=15,
     )
@@ -347,6 +366,9 @@ def inspect_adb_status(preferred_serial=None, auto_connect_mumu=False, lang="id"
             status["abi"] = abi_out
             status["has_play"] = VENDING in pkg_out
             status["has_g1"] = PKG in pkg_out
+        if len(parts) >= 6:
+            persist_loc, prod_loc = parts[4], parts[5]
+            status["locale"] = (persist_loc or prod_loc or "").strip()
     if not status["message"]:
         status["message"] = f"Connected to {serial}" if en else f"Terhubung ke {serial}"
     return status
@@ -558,3 +580,312 @@ def launch_app():
             time.sleep(2)
             return int(pid)
     return 0
+
+
+# --------------------------------------------------------------------------- MuMu Language Controls
+
+def get_mumu_host_language():
+    """Membaca pengaturan AppleLanguages MuMuPlayer pada macOS."""
+    if sys.platform != "darwin":
+        return "n/a"
+    try:
+        proc = subprocess.run(
+            ["/usr/bin/defaults", "read", MUMU_MAC_BUNDLES[0], "AppleLanguages"],
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            timeout=5,
+        )
+        if proc.returncode != 0:
+            return "default (zh-Hans)"
+        out = proc.stdout.decode("utf-8", "ignore")
+        for line in out.splitlines():
+            token = line.strip().strip('",()')
+            if token and token not in ("(", ")"):
+                return token
+    except Exception:
+        pass
+    return "default (zh-Hans)"
+
+
+def set_mumu_host_language(lang_code="en", lang="id"):
+    """Mengatur bahasa antarmuka aplikasi MuMuPlayer & MuMuEmulator di macOS (AppleLanguages)."""
+    en = (lang == "en")
+    if sys.platform != "darwin":
+        msg = (
+            "MuMu host app language setting is macOS-only."
+            if en else
+            "Pengaturan bahasa aplikasi host MuMu khusus macOS."
+        )
+        return False, msg
+
+    code = (lang_code or "en").strip()
+    if code not in MUMU_HOST_LANGS:
+        msg = (
+            f"Unsupported MuMu host language: {code}"
+            if en else
+            f"Bahasa aplikasi MuMu tidak didukung: {code}"
+        )
+        return False, msg
+
+    errors = []
+    for bundle in MUMU_MAC_BUNDLES:
+        try:
+            proc = subprocess.run(
+                ["/usr/bin/defaults", "write", bundle, "AppleLanguages", "-array", code],
+                stdin=subprocess.DEVNULL,
+                capture_output=True,
+                timeout=8,
+            )
+            if proc.returncode != 0:
+                err = proc.stderr.decode("utf-8", "ignore").strip()
+                errors.append(f"{bundle}: {err or proc.returncode}")
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"{bundle}: {exc}")
+
+    if errors:
+        joined = "; ".join(errors)
+        msg = (
+            f"Failed to set MuMu macOS language: {joined}"
+            if en else
+            f"Gagal mengatur bahasa MuMu macOS: {joined}"
+        )
+        return False, msg
+
+    app_running = False
+    try:
+        pg = subprocess.run(
+            ["/usr/bin/pgrep", "-x", "MuMuPlayer"],
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            timeout=5,
+        )
+        app_running = (pg.returncode == 0)
+    except Exception:
+        pass
+
+    if app_running:
+        msg = (
+            f"MuMu Player macOS language set to '{code}'. Restart the MuMuPlayer app window to apply to menus."
+            if en else
+            f"Bahasa aplikasi MuMu Player macOS diatur ke '{code}'. Mulai ulang jendela MuMuPlayer agar menu berubah."
+        )
+    else:
+        msg = (
+            f"MuMu Player macOS language set to '{code}'. It will apply on next MuMuPlayer launch."
+            if en else
+            f"Bahasa aplikasi MuMu Player macOS diatur ke '{code}'. Akan langsung berlaku saat MuMuPlayer dibuka."
+        )
+    return True, msg
+
+
+def _parse_android_locale(locale_tag):
+    clean = (locale_tag or "id-ID").strip().replace("_", "-")
+    if clean in ANDROID_LOCALE_PRESETS:
+        return clean, ANDROID_LOCALE_PRESETS[clean]
+    m = re.fullmatch(r"([a-zA-Z]{2,3})(?:-([a-zA-Z]{2}))?", clean)
+    if not m:
+        raise ValueError(f"Format locale Android tidak valid: {locale_tag}")
+    lpart = m.group(1).lower()
+    cpart = (m.group(2) or "").upper()
+    primary = f"{lpart}-{cpart}" if cpart else lpart
+    fallback_list = f"{primary},en-US" if primary != "en-US" else "en-US"
+    return primary, (lpart, cpart, fallback_list)
+
+
+def set_mumu_android_language(locale_tag="id-ID", preferred_serial=None, lang="id"):
+    """Mengubah bahasa sistem Android di dalam emulator MuMu Player secara persisten & live (ADB Root / Frida)."""
+    global ADB, SERIAL
+    en = (lang == "en")
+    try:
+        primary, (lang_part, country_part, locale_list) = _parse_android_locale(locale_tag)
+    except ValueError as exc:
+        return False, str(exc)
+
+    adb = find_adb(exit_on_fail=False)
+    if not adb:
+        msg = (
+            "ADB not found. Install Android platform-tools first."
+            if en else
+            "ADB tidak ditemukan. Pasang Android platform-tools terlebih dahulu."
+        )
+        return False, msg
+
+    pref = (preferred_serial or PREFERRED_SERIAL or "").strip()
+    connect_port = pref if pref and ":" in pref else None
+    connect_mumu_adb(port=connect_port, adb_path=adb, lang=lang)
+
+    online = [d["serial"] for d in list_adb_devices(adb) if d["state"] == "device"]
+    if not online:
+        msg = (
+            "No running MuMu Android device detected. Start MuMu Player first to change Android system language."
+            if en else
+            "Belum ada perangkat Android MuMu yang aktif. Nyalakan MuMu Player terlebih dahulu untuk mengubah bahasa Android."
+        )
+        return False, msg
+
+    if pref and pref in online:
+        serial = pref
+    else:
+        tcp = next((s for s in online if s.startswith("127.0.0.1:")), None)
+        serial = tcp or online[0]
+
+    # Cek dan siapkan akses root pada perangkat
+    _, uid_out, _ = _adb_raw(adb, "-s", serial, "shell", "id", timeout=10)
+    direct_root = "uid=0" in uid_out
+    if not direct_root:
+        _adb_raw(adb, "-s", serial, "root", timeout=15)
+        time.sleep(1.5)
+        _, uid_out, _ = _adb_raw(adb, "-s", serial, "shell", "id", timeout=10)
+        direct_root = "uid=0" in uid_out
+
+    use_su = False
+    if not direct_root:
+        c_su, su_out, _ = _adb_raw(adb, "-s", serial, "shell", "su -c id", timeout=10)
+        if c_su == 0 and "uid=0" in su_out:
+            use_su = True
+        else:
+            msg = (
+                f"Device {serial} lacks ROOT access. Enable ROOT in MuMu Player settings and restart."
+                if en else
+                f"Perangkat {serial} belum memiliki akses ROOT. Aktifkan ROOT di pengaturan MuMu Player lalu mulai ulang."
+            )
+            return False, msg
+
+    def _root_shell(cmd_str, timeout=20):
+        if use_su:
+            escaped = cmd_str.replace("'", "'\"'\"'")
+            return _adb_raw(adb, "-s", serial, "shell", f"su -c '{escaped}'", timeout=timeout)
+        return _adb_raw(adb, "-s", serial, "shell", cmd_str, timeout=timeout)
+
+    # 1. Simpan properti & pengaturan locale secara persisten
+    persist_cmds = [
+        f"setprop persist.sys.locale {primary}",
+        f"setprop persist.sys.language {lang_part}",
+    ]
+    if country_part:
+        persist_cmds.append(f"setprop persist.sys.country {country_part}")
+    persist_cmds.append(f"settings put system system_locales {locale_list}")
+    code_p, _, err_p = _root_shell("; ".join(persist_cmds), timeout=20)
+    if code_p != 0:
+        msg = (
+            f"Failed to write Android locale properties on {serial}: {err_p}"
+            if en else
+            f"Gagal menulis pengaturan locale Android pada {serial}: {err_p}"
+        )
+        return False, msg
+
+    # 2. Terapkan langsung (live) tanpa reboot VM
+    live_applied = False
+    _, has_cmd_locale, _ = _root_shell("cmd -l 2>/dev/null | grep -q '^  locale$' && echo yes", timeout=10)
+    if has_cmd_locale.strip() == "yes":
+        c_live, _, _ = _root_shell(f"cmd locale set-system-locales {locale_list}", timeout=15)
+        if c_live == 0:
+            live_applied = True
+
+    if not live_applied:
+        # Android 12 (MuMu Player 12): panggil LocalePicker.updateLocales() langsung melalui Frida pada com.android.settings
+        prev_adb, prev_serial = ADB, SERIAL
+        session = None
+        try:
+            import frida
+
+            ADB = adb
+            SERIAL = serial
+            ensure_frida_server(27042)
+            _adb_raw(adb, "-s", serial, "forward", "tcp:27042", "tcp:27042", timeout=10)
+
+            _, pid_out, _ = _adb_raw(adb, "-s", serial, "shell", "pidof com.android.settings", timeout=10)
+            pid = int(pid_out.split()[0]) if pid_out.strip() and pid_out.split()[0].isdigit() else 0
+            if not pid:
+                _adb_raw(adb, "-s", serial, "shell", "am start -a android.settings.SETTINGS", timeout=10)
+                for _ in range(16):
+                    time.sleep(0.5)
+                    _, pid_out, _ = _adb_raw(adb, "-s", serial, "shell", "pidof com.android.settings", timeout=10)
+                    if pid_out.strip() and pid_out.split()[0].isdigit():
+                        pid = int(pid_out.split()[0])
+                        break
+
+            if pid:
+                dev = frida.get_device_manager().add_remote_device("127.0.0.1:27042")
+                session = dev.attach(pid)
+                done = threading.Event()
+                result_holder = {"ok": False}
+
+                def _on_msg(message, _data):
+                    if message.get("type") == "send" and isinstance(message.get("payload"), dict):
+                        result_holder["ok"] = bool(message["payload"].get("ok"))
+                        done.set()
+
+                js = (
+                    "Java.perform(function () {"
+                    "  try {"
+                    "    var LocaleList = Java.use('android.os.LocaleList');"
+                    "    var LocalePicker = Java.use('com.android.internal.app.LocalePicker');"
+                    f"    LocalePicker.updateLocales(LocaleList.forLanguageTags('{locale_list}'));"
+                    "    send({ok: true});"
+                    "  } catch (e) { send({ok: false, err: String(e)}); }"
+                    "});"
+                )
+                script = session.create_script(js)
+                script.on("message", _on_msg)
+                script.load()
+                done.wait(timeout=6)
+                if result_holder["ok"]:
+                    live_applied = True
+                _adb_raw(adb, "-s", serial, "shell", "input keyevent 3", timeout=5)
+        except Exception:
+            pass
+        finally:
+            if session is not None:
+                try:
+                    session.detach()
+                except Exception:
+                    pass
+            ADB, SERIAL = prev_adb, prev_serial
+
+    # Muat ulang Play Store & Google One agar langsung memakai bahasa baru
+    _root_shell(f"am force-stop {VENDING}; am force-stop {PKG}", timeout=15)
+
+    if live_applied:
+        msg = (
+            f"MuMu Android ({serial}) language switched live to '{primary}' (Play Store & Google One reloaded)."
+            if en else
+            f"Bahasa Android MuMu ({serial}) langsung diubah ke '{primary}' (Play Store & Google One dimuat ulang)."
+        )
+    else:
+        msg = (
+            f"MuMu Android ({serial}) locale saved as '{primary}'. Restart the Android VM if system menus have not refreshed yet."
+            if en else
+            f"Locale Android MuMu ({serial}) disimpan ke '{primary}'. Mulai ulang Android VM bila menu sistem belum berubah."
+        )
+    return True, msg
+
+
+def configure_mumu_language(android_locale="id-ID", host_lang="en", preferred_serial=None, lang="id"):
+    """Mengatur bahasa aplikasi MuMu Player macOS dan/atau bahasa sistem Android di dalam MuMu."""
+    result = {
+        "ok": True,
+        "host_ok": None,
+        "host_msg": "",
+        "android_ok": None,
+        "android_msg": "",
+    }
+    if host_lang and host_lang != "skip":
+        h_ok, h_msg = set_mumu_host_language(lang_code=host_lang, lang=lang)
+        result["host_ok"] = h_ok
+        result["host_msg"] = h_msg
+        if not h_ok:
+            result["ok"] = False
+
+    if android_locale and android_locale != "skip":
+        a_ok, a_msg = set_mumu_android_language(
+            locale_tag=android_locale,
+            preferred_serial=preferred_serial,
+            lang=lang,
+        )
+        result["android_ok"] = a_ok
+        result["android_msg"] = a_msg
+        if not a_ok:
+            result["ok"] = False
+
+    return result

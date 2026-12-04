@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Utilitas GToolkit: Pemeriksaan Lingkungan (envcheck), Uji Mandiri (selftest), dan Pembersihan (cleanup).
+"""Utilitas GToolkit: Pemeriksaan Lingkungan (envcheck), Bahasa MuMu (mumu-lang), Uji Mandiri (selftest), dan Pembersihan (cleanup).
 
 Penggunaan:
   python -m gtoolkit.tools envcheck [--fix] [--prefetch-frida-server] [--skip-device] [--serial ...]
+  python -m gtoolkit.tools mumu-lang [--android id-ID|en-US|zh-CN|skip] [--host en|zh-Hans|zh-Hant|ja|ko|skip] [--serial ...]
   python -m gtoolkit.tools selftest
   python -m gtoolkit.tools cleanup
 """
@@ -450,6 +451,39 @@ def run_cleanup():
     return 0
 
 
+# --------------------------------------------------------------------------- mumu-lang
+
+def run_mumu_lang(android_locale="id-ID", host_lang="en", serial=""):
+    print("=" * 64)
+    print("  Pengaturan Bahasa MuMu Player (macOS & Android)")
+    print("-" * 64)
+    print("  Host macOS : %s | Android VM : %s" % (host_lang, android_locale))
+    print("=" * 64)
+
+    res = device.configure_mumu_language(
+        android_locale=android_locale,
+        host_lang=host_lang,
+        preferred_serial=serial.strip() or None,
+        lang="id",
+    )
+
+    if res["host_ok"] is not None:
+        head("Bahasa Aplikasi MuMu (macOS)")
+        if res["host_ok"]:
+            ok(res["host_msg"])
+        else:
+            warn(res["host_msg"])
+
+    if res["android_ok"] is not None:
+        head("Bahasa Sistem Android MuMu")
+        if res["android_ok"]:
+            ok(res["android_msg"])
+        else:
+            warn(res["android_msg"])
+
+    return 0 if res["ok"] else 1
+
+
 def main(argv=None):
     for stream in (sys.stdout, sys.stderr):
         try:
@@ -457,7 +491,7 @@ def main(argv=None):
         except (AttributeError, ValueError):
             pass
 
-    parser = argparse.ArgumentParser(description="Utilitas GToolkit (envcheck / selftest / cleanup)")
+    parser = argparse.ArgumentParser(description="Utilitas GToolkit (envcheck / mumu-lang / selftest / cleanup)")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_env = sub.add_parser("envcheck", help="Pemeriksaan & perbaikan lingkungan")
@@ -465,6 +499,21 @@ def main(argv=None):
     p_env.add_argument("--prefetch-frida-server", action="store_true", help="Unduh awal frida-server")
     p_env.add_argument("--skip-device", action="store_true", help="Lewati pemeriksaan perangkat")
     p_env.add_argument("--serial", default="", help="Target serial ADB")
+
+    p_lang = sub.add_parser("mumu-lang", help="Atur bahasa aplikasi MuMu macOS & sistem Android di dalam MuMu")
+    p_lang.add_argument(
+        "--android",
+        default="id-ID",
+        choices=("id-ID", "en-US", "zh-CN", "skip"),
+        help="Bahasa sistem Android di dalam MuMu (default: id-ID)",
+    )
+    p_lang.add_argument(
+        "--host",
+        default="en",
+        choices=("en", "zh-Hans", "zh-Hant", "ja", "ko", "skip"),
+        help="Bahasa antarmuka aplikasi MuMu macOS (default: en)",
+    )
+    p_lang.add_argument("--serial", default="", help="Target serial ADB opsional")
 
     sub.add_parser("selftest", help="Uji mandiri offline")
     sub.add_parser("cleanup", help="Bersihkan proses Frida & cache lokal")
@@ -475,6 +524,12 @@ def main(argv=None):
             fix=args.fix,
             prefetch=args.prefetch_frida_server,
             skip_device=args.skip_device,
+            serial=args.serial,
+        )
+    if args.command == "mumu-lang":
+        return run_mumu_lang(
+            android_locale=args.android,
+            host_lang=args.host,
             serial=args.serial,
         )
     if args.command == "selftest":

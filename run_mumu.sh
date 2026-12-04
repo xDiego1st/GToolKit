@@ -44,6 +44,7 @@ Penggunaan:
 
 Perintah CLI:
   ./run_mumu.sh envcheck [opsi]    Cek & perbaiki lingkungan (default: --fix --prefetch-frida-server)
+  ./run_mumu.sh mumu-lang [opsi]   Atur bahasa MuMu Player (macOS -> EN & Android -> ID/EN)
   ./run_mumu.sh inspect [opsi]     Cek Offer & langganan aktif (read-only)
   ./run_mumu.sh auto [opsi]        Jalankan 3 tahap penuh via CLI
   ./run_mumu.sh initial [opsi]     Jalankan Tahap 1 (Dasar + Gmail)
@@ -85,7 +86,7 @@ case "$CMD" in
       exec "$PYTHON" -m gtoolkit.tools envcheck "$@"
     fi
     ;;
-  selftest|cleanup)
+  mumu-lang|selftest|cleanup)
     ensure_venv
     exec "$PYTHON" -m gtoolkit.tools "$CMD" "$@"
     ;;

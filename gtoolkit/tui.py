@@ -96,6 +96,7 @@ TRANSLATIONS = {
         "wf_3": "3. Ganti ke AI Ultra",
         "wf_4": "4. Hapus Paket Dasar",
         "btn_connect_mumu": "⚡ Sambung MuMu",
+        "btn_mumu_lang": "🌐 Bahasa MuMu",
         "btn_envcheck": "◎ Cek Lingkungan",
         "btn_hide_log": "▤ Sembunyikan Log",
         "btn_show_log": "▤ Tampilkan Log",
@@ -127,7 +128,8 @@ TRANSLATIONS = {
         "lines_unit": "baris",
         "btn_clear": "Bersihkan",
         "footer_guide": "Panduan",
-        "footer_lang": "Bahasa: ID",
+        "footer_lang": "TUI: ID",
+        "footer_mumu_lang": "Bahasa MuMu",
         "footer_log": "Log Teknis",
         "footer_adb": "Sambung ADB",
         "footer_account": "Akun",
@@ -192,6 +194,30 @@ TRANSLATIONS = {
         # Guide Modal
         "guide_title": "📖 Panduan Penggunaan GToolKit (Bahasa Indonesia)",
         "guide_close": "Tutup (Esc)",
+        # MuMu Language Modal
+        "mlang_title": "🌐 Pengaturan Bahasa MuMu Player",
+        "mlang_desc": "Ubah bahasa antarmuka aplikasi MuMu Player macOS (Mandarin → English) dan bahasa sistem Android di dalam MuMu (Play Store, Google One, Settings).",
+        "mlang_current": "Status saat ini — Aplikasi macOS: {host} · Android MuMu: {android}",
+        "mlang_disconnected": "belum terhubung",
+        "mlang_lbl_android": "Bahasa Sistem Android di dalam MuMu (via ADB Root):",
+        "mlang_lbl_host": "Bahasa Aplikasi MuMu Player macOS (AppleLanguages):",
+        "mlang_android_opts": [
+            ("Bahasa Indonesia (id-ID) — Disarankan", "id-ID"),
+            ("English — United States (en-US)", "en-US"),
+            ("中文 — Simplified Chinese (zh-CN)", "zh-CN"),
+            ("Jangan ubah bahasa Android", "skip"),
+        ],
+        "mlang_host_opts": [
+            ("English (en) — Ganti UI Mandarin ke English", "en"),
+            ("中文 — Simplified Chinese (zh-Hans)", "zh-Hans"),
+            ("日本語 — Japanese (ja)", "ja"),
+            ("한국어 — Korean (ko)", "ko"),
+            ("Jangan ubah bahasa aplikasi macOS", "skip"),
+        ],
+        "mlang_btn_apply": "Terapkan Bahasa MuMu",
+        "mlang_btn_cancel": "Batal",
+        "mlang_activity": "Mengatur bahasa MuMu Player…",
+        "mlang_noop": "Tidak ada perubahan bahasa yang dipilih.",
     },
     "en": {
         "subtitle": "Ultra Subscription Swapper (1 Month)",
@@ -213,6 +239,7 @@ TRANSLATIONS = {
         "wf_3": "3. Swap to AI Ultra",
         "wf_4": "4. Strip Base Plan",
         "btn_connect_mumu": "⚡ Connect MuMu",
+        "btn_mumu_lang": "🌐 MuMu Language",
         "btn_envcheck": "◎ Check Environment",
         "btn_hide_log": "▤ Hide Log",
         "btn_show_log": "▤ Show Log",
@@ -244,7 +271,8 @@ TRANSLATIONS = {
         "lines_unit": "lines",
         "btn_clear": "Clear",
         "footer_guide": "Guide",
-        "footer_lang": "Lang: EN",
+        "footer_lang": "TUI: EN",
+        "footer_mumu_lang": "MuMu Lang",
         "footer_log": "Tech Log",
         "footer_adb": "Connect ADB",
         "footer_account": "Account",
@@ -309,6 +337,30 @@ TRANSLATIONS = {
         # Guide Modal
         "guide_title": "📖 GToolKit User Guide (English)",
         "guide_close": "Close (Esc)",
+        # MuMu Language Modal
+        "mlang_title": "🌐 MuMu Player Language Settings",
+        "mlang_desc": "Switch MuMu Player macOS app UI language (Chinese → English) and the Android system locale inside MuMu (Play Store, Google One, Settings).",
+        "mlang_current": "Current — macOS App: {host} · MuMu Android: {android}",
+        "mlang_disconnected": "not connected",
+        "mlang_lbl_android": "Android System Language inside MuMu (via ADB Root):",
+        "mlang_lbl_host": "MuMu Player macOS App UI Language (AppleLanguages):",
+        "mlang_android_opts": [
+            ("English — United States (en-US)", "en-US"),
+            ("Bahasa Indonesia (id-ID)", "id-ID"),
+            ("中文 — Simplified Chinese (zh-CN)", "zh-CN"),
+            ("Skip Android language", "skip"),
+        ],
+        "mlang_host_opts": [
+            ("English (en) — Replace Chinese UI with English", "en"),
+            ("中文 — Simplified Chinese (zh-Hans)", "zh-Hans"),
+            ("日本語 — Japanese (ja)", "ja"),
+            ("한국어 — Korean (ko)", "ko"),
+            ("Skip macOS app language", "skip"),
+        ],
+        "mlang_btn_apply": "Apply MuMu Language",
+        "mlang_btn_cancel": "Cancel",
+        "mlang_activity": "Updating MuMu Player language…",
+        "mlang_noop": "No language changes selected.",
     },
 }
 
@@ -332,9 +384,10 @@ A 3-stage assistant based on **Google Play Billing 9.1.0** multi-line subscripti
    - **Stage 3 (`strip-base`)**: Removes the base storage plan so only `g1.ai.pro` remains.
 4. **Final Verification**: Open **Google Play Store → Payments & subscriptions → Subscriptions** and verify the next renewal only includes AI Ultra.
 
-## 3. Multi-Account & Shortcuts
+## 3. Multi-Account, MuMu Language & Shortcuts
+- Click **🌐 MuMu Language** (or press `m`) to switch both MuMu Player macOS UI (Chinese → English) and Android system language inside MuMu (`id-ID` / `en-US`).
 - Click **◆ Account** (or press `k`) to switch account aliases, set an optional base SKU, or pick a MuMu ADB port/device.
-- **Footer Shortcuts**: `g` Guide · `l` Toggle ID/EN · `d` Toggle Log · `a` Connect ADB · `k` Account · `r` Run · `q` Quit.
+- **Footer Shortcuts**: `g` Guide · `l` TUI Lang (ID/EN) · `m` MuMu Lang · `d` Toggle Log · `a` Connect ADB · `k` Account · `r` Run · `q` Quit.
 """
 
 
@@ -900,6 +953,104 @@ class ConfirmCheckoutModal(ModalScreen[bool]):
         self.dismiss(event.button.id == "btn_confirm_yes")
 
 
+class MuMuLanguageModal(ModalScreen[dict | None]):
+    """Modal pengaturan bahasa MuMu Player (macOS Host App & sistem Android di dalam MuMu)."""
+
+    BINDINGS = [Binding("escape", "cancel_modal", "Close")]
+
+    CSS = """
+    MuMuLanguageModal {
+        align: center middle;
+        background: #050a14 82%;
+    }
+    #mlang_card {
+        width: 74;
+        max-width: 94%;
+        height: auto;
+        max-height: 90%;
+        padding: 1 3;
+        background: #0f1b30;
+        border: round #8b5cf6;
+    }
+    #mlang_title { text-style: bold; color: #ddd6fe; margin-bottom: 1; }
+    #mlang_desc { color: #94a3b8; margin-bottom: 1; }
+    #mlang_current {
+        color: #7dd3fc;
+        background: #080e1a;
+        border: round #23324d;
+        padding: 0 2;
+        margin-bottom: 1;
+    }
+    .mlang_lbl { color: #cbd5e1; height: 1; margin-top: 1; }
+    #mlang_actions { height: 3; min-height: 3; align-horizontal: right; margin-top: 1; }
+    #mlang_actions Button {
+        height: 3; min-height: 3; margin-left: 1;
+        content-align: center middle; text-align: center;
+    }
+    #mlang_cancel { background: #162238; color: #cbd5e1; border: round #334a6e; }
+    #mlang_cancel:hover { background: #1f304d; color: #ffffff; }
+    #mlang_apply { background: #6d28d9; color: #ffffff; border: round #a78bfa; text-style: bold; }
+    #mlang_apply:hover { background: #7c3aed; }
+    """
+
+    def __init__(
+        self,
+        *,
+        host_lang: str = "",
+        android_locale: str = "",
+        connected: bool = False,
+        lang: str = "id",
+    ) -> None:
+        super().__init__()
+        self.host_lang = host_lang or "default (zh-Hans)"
+        self.android_locale = android_locale
+        self.connected = connected
+        self.lang = lang
+
+    def compose(self) -> ComposeResult:
+        t = TRANSLATIONS[self.lang]
+        android_cur = self.android_locale or (t["mlang_disconnected"] if not self.connected else "unknown")
+        default_android = "id-ID" if self.lang == "id" else "en-US"
+        default_host = "en" if sys.platform == "darwin" else "skip"
+
+        with Vertical(id="mlang_card"):
+            yield Static(t["mlang_title"], id="mlang_title")
+            yield Static(t["mlang_desc"], id="mlang_desc")
+            yield Static(
+                t["mlang_current"].format(host=self.host_lang, android=android_cur),
+                id="mlang_current",
+            )
+            yield Label(t["mlang_lbl_android"], classes="mlang_lbl")
+            yield Select(
+                t["mlang_android_opts"],
+                value=default_android,
+                allow_blank=False,
+                id="mlang_android",
+            )
+            yield Label(t["mlang_lbl_host"], classes="mlang_lbl")
+            yield Select(
+                t["mlang_host_opts"],
+                value=default_host,
+                allow_blank=False,
+                id="mlang_host",
+            )
+            with Horizontal(id="mlang_actions"):
+                yield Button(t["mlang_btn_cancel"], id="mlang_cancel")
+                yield Button(t["mlang_btn_apply"], id="mlang_apply")
+
+    def action_cancel_modal(self) -> None:
+        self.dismiss(None)
+
+    @on(Button.Pressed, "#mlang_actions Button")
+    def _submit(self, event: Button.Pressed) -> None:
+        if event.button.id != "mlang_apply":
+            self.dismiss(None)
+            return
+        android_val = str(self.query_one("#mlang_android", Select).value or "skip")
+        host_val = str(self.query_one("#mlang_host", Select).value or "skip")
+        self.dismiss({"android": android_val, "host": host_val})
+
+
 class GuideModal(ModalScreen[None]):
     """Modal penampil panduan GToolKit (Bahasa Indonesia / English)."""
 
@@ -973,6 +1124,7 @@ class GToolKitApp(App[None]):
     BINDINGS = [
         Binding("g", "open_guide", "Panduan", show=False),
         Binding("l", "toggle_language", "ID/EN", show=False),
+        Binding("m", "open_mumu_lang_modal", "Bahasa MuMu", show=False),
         Binding("d", "toggle_debug", "Log Teknis", show=False),
         Binding("a", "connect_mumu", "Sambung ADB", show=False),
         Binding("k", "open_account_modal", "Akun", show=False),
@@ -1118,7 +1270,7 @@ class GToolKitApp(App[None]):
         text-style: bold;
     }
 
-    #recover_adb, #envcheck_btn, #debug, #cleanup_btn, #reload, #exit {
+    #recover_adb, #mumu_lang_btn, #envcheck_btn, #debug, #cleanup_btn, #reload, #exit {
         width: 100%;
         height: 3;
         min-height: 3;
@@ -1135,6 +1287,13 @@ class GToolKitApp(App[None]):
         text-style: bold;
     }
     #recover_adb:hover { background: #0f3f69; color: #ffffff; border: round #38bdf8; }
+    #mumu_lang_btn {
+        background: #1e1b4b;
+        color: #ddd6fe;
+        border: round #7c3aed;
+        text-style: bold;
+    }
+    #mumu_lang_btn:hover { background: #2e1065; color: #ffffff; border: round #a78bfa; }
     #envcheck_btn {
         background: #102a38;
         color: #5eead4;
@@ -1342,6 +1501,7 @@ class GToolKitApp(App[None]):
     .foot-btn:hover { background: #172542; color: #ffffff; }
     #foot_spacer { width: 1fr; }
     #foot_lang { color: #c084fc; }
+    #foot_mumu_lang { color: #a78bfa; }
     #foot_guide { color: #38bdf8; }
     #foot_quit { color: #fda4af; margin-right: 0; }
 
@@ -1352,7 +1512,7 @@ class GToolKitApp(App[None]):
     Screen.compact #fix_adb_quick, Screen.compact #choose_account {
         height: 1; min-height: 1; border: none; padding: 0 1;
     }
-    Screen.compact #recover_adb, Screen.compact #envcheck_btn, Screen.compact #debug,
+    Screen.compact #recover_adb, Screen.compact #mumu_lang_btn, Screen.compact #envcheck_btn, Screen.compact #debug,
     Screen.compact #cleanup_btn, Screen.compact #reload, Screen.compact #exit {
         height: 1; min-height: 1; border: none;
     }
@@ -1395,6 +1555,8 @@ class GToolKitApp(App[None]):
             "model": "",
             "android_version": "",
             "abi": "",
+            "locale": "",
+            "host_lang": device.get_mumu_host_language(),
             "root": False,
             "has_play": False,
             "has_g1": False,
@@ -1433,6 +1595,7 @@ class GToolKitApp(App[None]):
                     yield Static("────────────────────────", classes="sidebar-divider")
                     yield Static("", id="sec_tools", classes="section")
                     yield Button("", id="recover_adb")
+                    yield Button("", id="mumu_lang_btn")
                     yield Button("", id="envcheck_btn")
                     yield Button("", id="debug")
                     yield Button("", id="cleanup_btn")
@@ -1476,6 +1639,7 @@ class GToolKitApp(App[None]):
         with Horizontal(id="app_footer"):
             yield Button("", id="foot_guide", compact=True, classes="foot-btn")
             yield Button("", id="foot_lang", compact=True, classes="foot-btn")
+            yield Button("", id="foot_mumu_lang", compact=True, classes="foot-btn")
             yield Button("", id="foot_log", compact=True, classes="foot-btn")
             yield Button("", id="foot_adb", compact=True, classes="foot-btn")
             yield Button("", id="foot_account", compact=True, classes="foot-btn")
@@ -1522,6 +1686,7 @@ class GToolKitApp(App[None]):
         self.query_one("#sec_tools", Static).update(t["sec_tools"])
 
         self.query_one("#recover_adb", Button).label = t["btn_connect_mumu"]
+        self.query_one("#mumu_lang_btn", Button).label = t["btn_mumu_lang"]
         self.query_one("#envcheck_btn", Button).label = t["btn_envcheck"]
         self.query_one("#debug", Button).label = t["btn_hide_log"] if self._debug_visible else t["btn_show_log"]
         self.query_one("#cleanup_btn", Button).label = t["btn_cleanup"]
@@ -1546,9 +1711,10 @@ class GToolKitApp(App[None]):
         self.query_one("#console_title", Static).update(t["console_title"])
         self.query_one("#clear_log", Button).label = t["btn_clear"]
 
-        # Footer (Panduan & ID/EN lives right here!)
+        # Footer (Panduan, TUI ID/EN, & Bahasa MuMu lives right here!)
         self.query_one("#foot_guide", Button).label = f"[bold #fbbf24]g[/] 📖 {t['footer_guide']}"
         self.query_one("#foot_lang", Button).label = f"[bold #fbbf24]l[/] 🌐 {t['footer_lang']}"
+        self.query_one("#foot_mumu_lang", Button).label = f"[bold #fbbf24]m[/] 🈯 {t['footer_mumu_lang']}"
         self.query_one("#foot_log", Button).label = f"[bold #fbbf24]d[/] {t['footer_log']}"
         self.query_one("#foot_adb", Button).label = f"[bold #fbbf24]a[/] {t['footer_adb']}"
         self.query_one("#foot_account", Button).label = f"[bold #fbbf24]k[/] {t['footer_account']}"
@@ -1649,8 +1815,10 @@ class GToolKitApp(App[None]):
                 root_b = "[#34d399]ROOT ✓[/]" if st.get("root") else "[#fb7185]ROOT ✗[/]"
                 play_b = "[#34d399]Play Store ✓[/]" if st.get("has_play") else "[#fb7185]Play Store ✗[/]"
                 g1_b = "[#34d399]Google One ✓[/]" if st.get("has_g1") else "[#fb7185]Google One ✗[/]"
+                loc = st.get("locale") or ""
+                loc_part = f"  ·  Locale: [#c4b5fd]{escape(loc)}[/]" if loc else ""
                 self.query_one("#message", Static).update(
-                    f"{root_b}  ·  {play_b}  ·  {g1_b}  ·  SKU: {escape(sku_display)}"
+                    f"{root_b}  ·  {play_b}  ·  {g1_b}{loc_part}  ·  SKU: {escape(sku_display)}"
                 )
             else:
                 self.query_one("#message", Static).update(t["status_idle_msg"])
@@ -1683,7 +1851,7 @@ class GToolKitApp(App[None]):
             console_panel.remove_class("active")
 
         for btn_id in (
-            "#fix_adb_quick", "#choose_account", "#recover_adb", "#envcheck_btn",
+            "#fix_adb_quick", "#choose_account", "#recover_adb", "#mumu_lang_btn", "#envcheck_btn",
             "#cleanup_btn", "#reload", "#quickstart", "#inspect_btn", "#run_step",
         ):
             self.query_one(btn_id, Button).disabled = busy
@@ -1775,6 +1943,8 @@ class GToolKitApp(App[None]):
         bid = event.button.id or ""
         if bid in ("fix_adb_quick", "recover_adb", "foot_adb"):
             self.action_connect_mumu()
+        elif bid in ("mumu_lang_btn", "foot_mumu_lang"):
+            self.action_open_mumu_lang_modal()
         elif bid in ("choose_account", "foot_account"):
             self.action_open_account_modal()
         elif bid == "envcheck_btn":
@@ -1834,6 +2004,30 @@ class GToolKitApp(App[None]):
             self._append_log(self._t("log_busy_wait"), level="WARN")
             return
         self._start_mumu_probe(auto_connect=True, custom_port=self.mumu_port)
+
+    def action_open_mumu_lang_modal(self) -> None:
+        if self._busy:
+            self._append_log(self._t("log_busy_wait"), level="WARN")
+            return
+        modal = MuMuLanguageModal(
+            host_lang=self._adb_status.get("host_lang") or device.get_mumu_host_language(),
+            android_locale=self._adb_status.get("locale") or "",
+            connected=bool(self._adb_status.get("connected")),
+            lang=self.lang,
+        )
+
+        def _on_apply(result: dict | None) -> None:
+            if not result:
+                return
+            android_loc = result.get("android") or "skip"
+            host_lang = result.get("host") or "skip"
+            if android_loc == "skip" and host_lang == "skip":
+                self._append_log(self._t("mlang_noop"), level="INFO")
+                return
+            self._set_busy(True, activity=self._t("mlang_activity"), stage_key="envcheck")
+            self._apply_mumu_lang_worker(android_loc, host_lang)
+
+        self.push_screen(modal, _on_apply)
 
     def action_open_account_modal(self) -> None:
         if self._busy:
@@ -1968,6 +2162,42 @@ class GToolKitApp(App[None]):
                     g1_bool=bool(status.get("has_g1")),
                 )
         except Exception as exc:  # noqa: BLE001
+            self.call_from_thread(self._append_i18n_log, "error", "ERR", msg=str(exc))
+        finally:
+            self.call_from_thread(self._set_busy, False)
+
+    @work(thread=True, exclusive=True, group="main_task")
+    def _apply_mumu_lang_worker(self, android_locale: str, host_lang: str) -> None:
+        title = self._t("mlang_title")
+        self.call_from_thread(
+            self._append_log,
+            f"{title} (macOS={host_lang}, Android={android_locale})",
+            "STEP",
+        )
+        writer = LineCallbackWriter(lambda line: self.call_from_thread(self._append_log, line))
+        serial = (self.selected_serial or self._adb_status.get("serial") or "").strip() or None
+        try:
+            with redirect_stdout(writer), redirect_stderr(writer):
+                res = device.configure_mumu_language(
+                    android_locale=android_locale,
+                    host_lang=host_lang,
+                    preferred_serial=serial,
+                    lang=self.lang,
+                )
+            writer.flush()
+            if res["host_ok"] is not None:
+                self.call_from_thread(self._append_log, res["host_msg"], "OK" if res["host_ok"] else "WARN")
+            if res["android_ok"] is not None:
+                self.call_from_thread(self._append_log, res["android_msg"], "OK" if res["android_ok"] else "WARN")
+
+            status = device.inspect_adb_status(
+                preferred_serial=serial,
+                auto_connect_mumu=False,
+                lang=self.lang,
+            )
+            self.call_from_thread(self._apply_adb_status, status)
+        except Exception as exc:  # noqa: BLE001
+            writer.flush()
             self.call_from_thread(self._append_i18n_log, "error", "ERR", msg=str(exc))
         finally:
             self.call_from_thread(self._set_busy, False)

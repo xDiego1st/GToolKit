@@ -456,6 +456,75 @@ class PlanATests(unittest.TestCase):
         with self.assertRaises(mu.StateError):
             mu.validate_stage_state(mu.STAGE_STRIP_BASE, done_state)
 
+    def test_set_mumu_host_language_writes_apple_languages_on_macos(self):
+        from gtoolkit import device
+
+        calls = []
+
+        def fake_run(cmd, **kwargs):
+            calls.append(cmd)
+            rc = 1 if cmd and cmd[0].endswith("pgrep") else 0
+            return type("Proc", (), {"returncode": rc, "stdout": b"", "stderr": b""})()
+
+        with patch.object(device.sys, "platform", "darwin"), \
+             patch.object(device.subprocess, "run", side_effect=fake_run):
+            ok_flag, msg = device.set_mumu_host_language("en", lang="id")
+
+        self.assertTrue(ok_flag)
+        self.assertIn("en", msg)
+        written_bundles = [c[2] for c in calls if len(c) >= 6 and c[1] == "write" and c[3] == "AppleLanguages"]
+        self.assertEqual(written_bundles, list(device.MUMU_MAC_BUNDLES))
+
+    def test_set_mumu_android_language_handles_disconnected_and_root_commands(self):
+        from gtoolkit import device
+
+        with patch.object(device, "find_adb", return_value="adb"), \
+             patch.object(device, "connect_mumu_adb", return_value=(False, "stopped", "")), \
+             patch.object(device, "list_adb_devices", return_value=[]):
+            ok_flag, msg = device.set_mumu_android_language("id-ID", lang="id")
+        self.assertFalse(ok_flag)
+        self.assertIn("MuMu", msg)
+
+        shell_cmds = []
+
+        def fake_adb_raw(_adb, *args, **_kwargs):
+            if "shell" in args:
+                cmd_text = args[-1]
+                shell_cmds.append(cmd_text)
+                if cmd_text == "id":
+                    return 0, "uid=0(root)", ""
+                if "grep -q '^  locale$'" in cmd_text:
+                    return 0, "yes", ""
+            return 0, "", ""
+
+        with patch.object(device, "find_adb", return_value="adb"), \
+             patch.object(device, "connect_mumu_adb", return_value=(True, "ok", "127.0.0.1:16384")), \
+             patch.object(device, "list_adb_devices", return_value=[{"serial": "127.0.0.1:16384", "state": "device"}]), \
+             patch.object(device, "_adb_raw", side_effect=fake_adb_raw):
+            ok_flag, msg = device.set_mumu_android_language("id-ID", preferred_serial="127.0.0.1:16384", lang="id")
+
+        self.assertTrue(ok_flag)
+        self.assertIn("id-ID", msg)
+        self.assertTrue(any("persist.sys.locale id-ID" in c and "system_locales id-ID,en-US" in c for c in shell_cmds))
+        self.assertTrue(any("cmd locale set-system-locales id-ID,en-US" in c for c in shell_cmds))
+
+    def test_tui_mumu_language_modal_opens_via_shortcut_m(self):
+        import asyncio
+        from gtoolkit import tui
+
+        async def _check():
+            app = tui.GToolKitApp(auto_connect=False, initial_lang="id")
+            async with app.run_test(size=(120, 40)) as pilot:
+                await pilot.pause()
+                await pilot.press("m")
+                await pilot.pause()
+                self.assertIsInstance(app.screen, tui.MuMuLanguageModal)
+                await pilot.press("escape")
+                await pilot.pause()
+                self.assertEqual(len(app.screen_stack), 1)
+
+        asyncio.run(_check())
+
 
 if __name__ == "__main__":
     unittest.main()
