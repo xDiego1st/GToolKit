@@ -37,7 +37,7 @@
 | **ADB (`platform-tools`)** | `adb` in `PATH` (e.g. `brew install android-platform-tools` on macOS) or set `ADB_PATH` |
 | **Android Apps** | **Google Play Store** (`com.android.vending`) and **Google One** (`com.google.android.apps.subscriptions.red`) installed and signed in |
 | **Account State** | Target Google account must have **no active Google One subscription** |
-| **Python Dependencies** | `frida`, `textual>=0.80.0`, `rich>=13.7.0` (auto-installed via `requirements.txt`) |
+| **Python Dependencies** | `frida>=16,<17`, `textual>=0.80.0`, `rich>=13.7.0` (auto-installed via `requirements.txt`) |
 
 ---
 

@@ -44,7 +44,7 @@ Proyek ini bersifat independen dan **tidak berafiliasi dengan, disponsori oleh, 
 | **Aplikasi Android** | **Google Play Store** (`com.android.vending`) dan **Google One** (`com.google.android.apps.subscriptions.red`) terpasang & sudah login |
 | **Status Akun Target** | Akun Google wajib **tidak memiliki langganan Google One aktif sama sekali** |
 | **Koneksi Internet** | Stabil ke server Google (terutama selama 15 detik saat transaksi diproses) |
-| **Dependensi Python** | `frida`, `textual>=0.80.0`, `rich>=13.7.0` (dipasang otomatis dari `requirements.txt`) |
+| **Dependensi Python** | `frida>=16,<17`, `textual>=0.80.0`, `rich>=13.7.0` (dipasang otomatis dari `requirements.txt`) |
 
 ---
 

@@ -1303,7 +1303,10 @@ class ProTrialsApp(App[None]):
                 print(f"[OK] Python: {sys.version.split()[0]} ({sys.executable})")
                 try:
                     import frida
-                    print(f"[OK] Frida host terpasang: versi {frida.__version__}")
+                    if int(frida.__version__.split(".")[0]) == 16:
+                        print(f"[OK] Frida host sesuai persyaratan (16.x): versi {frida.__version__}")
+                    else:
+                        print(f"[X] Frida versi {frida.__version__} tidak didukung (wajib 16.x agar Java bridge tersedia). Jalankan: pip install \"frida>=16,<17\"")
                 except Exception:
                     print("[X] Modul frida belum terpasang di environment Python ini.")
 

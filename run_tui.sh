@@ -29,8 +29,8 @@ ensure_venv() {
     "$base_py" -m venv "$VENV_DIR"
     "$PYTHON" -m pip install --upgrade pip >/dev/null
     "$PYTHON" -m pip install -r "$ROOT_DIR/requirements.txt"
-  elif ! "$PYTHON" -c "import textual, rich, frida" >/dev/null 2>&1; then
-    echo "[ProTrials] Memasang dependensi dari requirements.txt..."
+  elif ! "$PYTHON" -c "import textual, rich, frida; assert int(frida.__version__.split('.')[0]) == 16" >/dev/null 2>&1; then
+    echo "[ProTrials] Memasang dependensi (frida 16.x, textual, rich) dari requirements.txt..."
     "$PYTHON" -m pip install -r "$ROOT_DIR/requirements.txt"
   fi
 }

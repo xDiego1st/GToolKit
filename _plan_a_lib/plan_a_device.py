@@ -228,6 +228,11 @@ def ensure_frida_server(port=27042):
         version = frida.__version__
     except Exception:
         sys.exit("Frida belum terpasang di komputer; silakan jalankan pip install -r requirements.txt terlebih dahulu")
+    if int(version.split(".")[0]) >= 17:
+        sys.exit(
+            "Frida %s tidak didukung (Frida 17+ menghapus global Java bridge). "
+            "Jalankan: pip install \"frida>=16,<17\"" % version
+        )
     remote = "/data/local/tmp/frida-server-%s" % version
     if not sh("shell", "ls %s 2>/dev/null" % remote):
         abi = sh("shell", "getprop ro.product.cpu.abi") or "arm64-v8a"

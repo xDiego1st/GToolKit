@@ -24,11 +24,11 @@ if not exist ".venv\Scripts\python.exe" (
   )
 )
 
-".venv\Scripts\python.exe" -c "import textual, rich, frida" >nul 2>&1
+".venv\Scripts\python.exe" -c "import textual, rich, frida; assert int(frida.__version__.split('.')[0]) == 16" >nul 2>&1
 if errorlevel 1 (
-  echo [ProTrials] Memasang dependensi ^(frida, textual, rich^) ke .venv...
+  echo [ProTrials] Memasang dependensi ^(frida 16.x, textual, rich^) ke .venv...
   ".venv\Scripts\python.exe" -m pip install --upgrade pip >nul 2>&1
-  ".venv\Scripts\python.exe" -m pip install -r "requirements.txt"
+  ".venv\Scripts\python.exe" -m pip install --force-reinstall "frida>=16,<17" -r "requirements.txt"
   if errorlevel 1 (
     echo.
     echo [X] Gagal memasang dependensi dari requirements.txt.
