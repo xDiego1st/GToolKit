@@ -67,6 +67,7 @@ from gtoolkit import billing as mu, device
 BASE = Path(__file__).resolve().parent.parent
 REPORT_DIR = BASE / "multiline-ultra-report"
 GUIDE_PATH = BASE / "README.md"
+GUIDE_EN_PATH = BASE / "README.en.md"
 ALIAS_RULE = r"[A-Za-z0-9_-]+"
 DEFAULT_ALIAS = "acc1"
 DEFAULT_MUMU_PORT = "16384"
@@ -1078,23 +1079,41 @@ class GuideModal(ModalScreen[None]):
         super().__init__()
         self.lang = lang
 
-    def compose(self) -> ComposeResult:
-        t = TRANSLATIONS[self.lang]
-        if self.lang == "en":
-            content = ENGLISH_GUIDE_MD
-        elif GUIDE_PATH.is_file():
-            raw = GUIDE_PATH.read_text(encoding="utf-8")
-            # Bersihkan gambar Markdown & tag alert GitHub agar rapi saat dirender di terminal TUI
-            content = re.sub(r"(?m)^\s*!\[[^\]]*\]\([^)]+\)\s*$\n?", "", raw)
-            alert_map = {
+    @staticmethod
+    def _sanitize_markdown(raw: str, lang: str) -> str:
+        # Bersihkan baris gambar & switcher bahasa GitHub agar rapi di terminal TUI
+        content = re.sub(r"(?m)^\s*!\[[^\]]*\]\([^)]+\)\s*$\n?", "", raw)
+        content = re.sub(r"(?m)^🌐 \*\*(?:Bahasa / Language|Language / Bahasa):\*\*.*$\n?", "", content)
+        alert_map = (
+            {
+                "[!CAUTION]": "**CAUTION:**",
+                "[!WARNING]": "**WARNING:**",
+                "[!IMPORTANT]": "**IMPORTANT:**",
+                "[!TIP]": "**TIP:**",
+                "[!NOTE]": "**NOTE:**",
+            }
+            if lang == "en"
+            else {
                 "[!CAUTION]": "**PERHATIAN:**",
                 "[!WARNING]": "**PERINGATAN:**",
                 "[!IMPORTANT]": "**PENTING:**",
                 "[!TIP]": "**TIPS:**",
                 "[!NOTE]": "**CATATAN:**",
             }
-            for marker, label in alert_map.items():
-                content = content.replace(f"> {marker}", f"> {label}")
+        )
+        for marker, label in alert_map.items():
+            content = content.replace(f"> {marker}", f"> {label}")
+        return content
+
+    def compose(self) -> ComposeResult:
+        t = TRANSLATIONS[self.lang]
+        if self.lang == "en":
+            if GUIDE_EN_PATH.is_file():
+                content = self._sanitize_markdown(GUIDE_EN_PATH.read_text(encoding="utf-8"), "en")
+            else:
+                content = ENGLISH_GUIDE_MD
+        elif GUIDE_PATH.is_file():
+            content = self._sanitize_markdown(GUIDE_PATH.read_text(encoding="utf-8"), "id")
         else:
             content = "# Panduan tidak ditemukan\n\nFile `README.md` tidak ada."
 

@@ -1,10 +1,15 @@
 # ✦ GToolKit — Ultra Subscription Swapper (1 Month)
 
-[Fitur Utama](#fitur-utama) · [Persiapan & Prasyarat](#1-persiapan--prasyarat) · [Mulai Cepat](#2-instalasi--mulai-cepat) · [Alur 3 Tahap Plan A](#3-alur-3-tahap-plan-a--poin-pengecekan-manual) · [Panduan Dasbor TUI](#4-panduan-penggunaan-dasbor-tui--pintasan-keyboard) · [Mode CLI](#5-mode-cli-lanjutan-run_mumush) · [Pemecahan Masalah](#6-pemecahan-masalah-ringkas) · [Struktur Proyek](#7-struktur-proyek)
+🌐 **Bahasa / Language:** **🇮🇩 Bahasa Indonesia** · [**🇬🇧 English**](README.en.md)
 
-**GToolKit** adalah perangkat utilitas terminal modern berbasis **Textual** (dwibahasa **Indonesia / English**) untuk menjalankan alur terpandu 3 tahap (**Plan A**) menggunakan **Google Play Billing 9.1.0** *Multi-line Subscription* dan API penggantian tingkat item. Aplikasi ini dilengkapi deteksi & koneksi otomatis **MuMu Player ADB**, integrasi **Frida 16.x**, manajemen multi-akun terisolasi, serta konsol log teknis realtime dalam satu pintu masuk Bash (`./run_mumu.sh`).
+[Fitur Utama](#fitur-utama) · [Persiapan & Prasyarat](#1-persiapan--prasyarat) · [Setup VPN USA & Mulai Cepat](#2-instalasi-setup-vpn-usa--mulai-cepat) · [Alur 3 Tahap Plan A](#3-alur-3-tahap-plan-a--poin-pengecekan-manual) · [Panduan Dasbor TUI](#4-panduan-penggunaan-dasbor-tui--pintasan-keyboard) · [Mode CLI](#5-mode-cli-lanjutan-run_mumush) · [Pemecahan Masalah](#6-pemecahan-masalah-ringkas) · [Struktur Proyek](#7-struktur-proyek)
+
+**GToolKit** adalah perangkat utilitas terminal modern berbasis **Textual** (dwibahasa **Indonesia / English**) untuk menjalankan alur terpandu 3 tahap (**Plan A**) menggunakan **Google Play Billing 9.1.0** *Multi-line Subscription* dan API penggantian tingkat item. Aplikasi ini dilengkapi deteksi & koneksi otomatis **MuMu Player ADB**, integrasi **Frida 16.x**, pengaturan bahasa MuMu Player otomatis, manajemen multi-akun terisolasi, serta konsol log teknis realtime dalam satu pintu masuk Bash (`./run_mumu.sh`).
 
 ![Antarmuka Dasbor Utama GToolKit](images/terminal-ui-overview.png)
+
+> [!IMPORTANT]
+> **WAJIB Menggunakan VPN Server USA (Amerika Serikat):** Saat menggunakan **GToolKit**, Anda **wajib mengaktifkan VPN USA** terlebih dahulu sebelum membuka MuMu Player / Google Play Store agar daftar penawaran dan alur Billing 9.1.0 terbaca sesuai region US. Disarankan menggunakan [**WireGuard**](https://www.wireguard.com/install/) ([Mac App Store](https://apps.apple.com/us/app/wireguard/id1451685025)) dengan konfigurasi gratis dari [**VPN Jantit — Free WireGuard United States**](https://www.vpnjantit.com/free-wireguard-united-states).
 
 > [!CAUTION]
 > **Batas Keamanan & Transaksi — Ini bukan perangkat resmi dari Google dan dapat memicu transaksi berbayar.** GToolKit **hanya menyusun parameter Google Play Billing 9.1.0 dan membuka layar checkout Google Play di perangkat Android/MuMu Player; GToolKit TIDAK PERNAH mengklik tombol beli/berlangganan secara otomatis**. Di setiap tahap, selalu periksa akun aktif, tagihan hari ini, promo/diskon, tanggal tagihan gabungan, dan tarif perpanjangan langsung di layar Google Play sebelum menyelesaikan pembelian secara manual, lalu konfirmasi agar GToolKit memverifikasi pesanan melalui `library.db` perangkat.
@@ -35,16 +40,35 @@
 
 | Komponen | Keterangan |
 | :--- | :--- |
+| **VPN USA (WAJIB)** | Wajib aktif selama penggunaan GToolKit. Unduh [**WireGuard**](https://www.wireguard.com/install/) ([Mac App Store](https://apps.apple.com/us/app/wireguard/id1451685025)) dan buat konfigurasi gratis di [**VPN Jantit — Free WireGuard United States**](https://www.vpnjantit.com/free-wireguard-united-states) |
+| **MuMu Player (Emulator)** | **MuMu Player** dengan **ROOT** & **Debugging ADB** aktif — unduh di [**xmac.store — MuMu Player**](https://xmac.store/app?keywords=mumu+player) |
 | **Python** | **Python 3.9+** (disarankan 3.11+); `.venv` dan paket Python dikelola otomatis oleh `./run_mumu.sh` |
 | **ADB (`platform-tools`)** | `adb` terpasang di `PATH` (mis. `brew install android-platform-tools` di macOS) atau atur variabel lingkungan `ADB_PATH` |
-| **Emulator / Perangkat Android** | **MuMu Player** (atau perangkat/emulator Android lain) dengan **ROOT** dan **Debugging ADB** aktif |
 | **Aplikasi Android** | **Google Play Store** (`com.android.vending`) dan **Google One** (`com.google.android.apps.subscriptions.red`) terpasang & sudah login akun Google target beserta metode pembayaran |
 | **Dependensi Python** | `frida>=16,<17`, `textual>=0.80.0`, `rich>=13.7.0` (dipasang otomatis dari `requirements.txt`) |
 | **Perintah Utama** | `./run_mumu.sh` |
 
 ---
 
-## 2. Instalasi & Mulai Cepat
+## 2. Instalasi, Setup VPN USA & Mulai Cepat
+
+### Langkah 1 — Unduh & Pasang MuMu Player
+
+1. Unduh **MuMu Player** melalui [**xmac.store — MuMu Player**](https://xmac.store/app?keywords=mumu+player).
+2. Setelah terpasang, buka pengaturan perangkat Android di MuMu Player lalu aktifkan **ROOT** dan **ADB Debugging**.
+3. Pasang **Google Play Store** dan **Google One**, lalu masuk ke akun Google target Anda.
+
+### Langkah 2 — Aktifkan VPN USA dengan WireGuard (Wajib)
+
+1. Unduh dan pasang aplikasi klien **WireGuard**:
+   - Situs Resmi (macOS / Windows / Linux / Android): https://www.wireguard.com/install/
+   - Mac App Store: https://apps.apple.com/us/app/wireguard/id1451685025
+2. Buat dan unduh berkas konfigurasi `.conf` server **United States (USA)** gratis di:
+   - https://www.vpnjantit.com/free-wireguard-united-states
+3. Buka **WireGuard** di komputer Anda → klik **Import Tunnel(s) from File** → pilih berkas `.conf` USA yang telah diunduh → klik **Activate**.
+4. Pastikan status tunnel **Active** (IP sudah berada di USA) **sebelum** membuka MuMu Player / Google Play Store dan menjalankan GToolKit.
+
+### Langkah 3 — Clone & Jalankan GToolKit
 
 1. Clone repositori ini dan masuk ke folder proyek:
 
@@ -54,7 +78,7 @@
    chmod +x run_mumu.sh
    ```
 
-2. Pastikan **MuMu Player** sudah menyala dengan **ROOT** & **Debugging ADB** aktif, lalu jalankan satu perintah:
+2. Pastikan **VPN USA (WireGuard)** aktif dan **MuMu Player** sudah menyala dengan **ROOT** & **Debugging ADB**, lalu jalankan satu perintah:
 
    ```bash
    ./run_mumu.sh
@@ -101,7 +125,7 @@ Setelah lembar checkout Google Play terbuka di MuMu Player, GToolKit menampilkan
 
 ### Alur Cepat & Pilih Langkah Manual
 
-1. Pastikan kartu **Perangkat** di bagian atas menampilkan status hijau **`● TERHUBUNG`** (misalnya `127.0.0.1:16384 · Android 12`). Jika belum terhubung, klik **`⚡ ADB`** (atau tekan `a`).
+1. Pastikan **VPN USA (WireGuard)** aktif dan kartu **Perangkat** di bagian atas menampilkan status hijau **`● TERHUBUNG`** (misalnya `127.0.0.1:16384 · Android 12`). Jika belum terhubung, klik **`⚡ ADB`** (atau tekan `a`).
 2. Jalankan **`◎ Cek Lingkungan`** (atau `./run_mumu.sh envcheck`) untuk memastikan ADB, ROOT, Frida 16.x, Play Store, Google One, dan `modules/module_910.apk` siap.
 3. Klik **`▶ Jalankan 3 Tahap Penuh (Plan A)`** (pintasan `r`) untuk menjalankan seluruh alur secara berurutan, atau klik **`⚙ Pilih Langkah Manual +`** untuk memilih dan menjalankan tahap tertentu secara terpisah:
 
@@ -168,6 +192,7 @@ Selain dasbor TUI, seluruh operasi GToolKit dapat dijalankan langsung dari termi
 
 ## 6. Pemecahan Masalah Ringkas
 
+- **Penawaran (Offer) tidak muncul / tidak sesuai region:** Pastikan **VPN USA (WireGuard)** sudah **Active** di komputer host sebelum membuka MuMu Player. Jika baru menyalakan VPN, tutup paksa dan buka ulang Google Play Store & Google One lalu ulangi `inspect`.
 - **MuMu Player terdeteksi namun berstatus `stopped` / `offline`:** Pastikan emulator MuMu Player sudah menyala penuh dengan **ROOT** dan **ADB Debugging** aktif, lalu klik **`⚡ ADB`** (`a`) di dalam TUI atau jalankan `./run_mumu.sh envcheck`.
 - **Gagal melampirkan Frida / proses Frida lama masih menggantung:** Jalankan `./run_mumu.sh cleanup` (atau tombol **`✦ Bersihkan Cache`** di bilah kiri) untuk menghentikan `frida-server` lama dan menghapus `library.db` sementara tanpa menghapus file status akun, lalu coba kembali.
 - **Google Play Store belum berjalan:** Buka aplikasi **Google Play Store** dan **Google One** secara manual di MuMu Player, pastikan sudah login ke akun Google target, lalu ulangi perintah `inspect`.
@@ -181,13 +206,14 @@ Selain dasbor TUI, seluruh operasi GToolKit dapat dijalankan langsung dari termi
 .
 ├── run_mumu.sh                     # Pintu masuk tunggal berbasis Bash (TUI & CLI)
 ├── requirements.txt                # Dependensi Python (frida>=16,<17, textual, rich)
-├── README.md                       # Dokumentasi & panduan penggunaan (juga dimuat di TUI)
+├── README.md                       # Dokumentasi Bahasa Indonesia (default GitHub & TUI ID)
+├── README.en.md                    # Dokumentasi Bahasa Inggris (GitHub & TUI EN)
 ├── gtoolkit/
 │   ├── __init__.py                 # Ekspor paket GToolKit
 │   ├── tui.py                      # Antarmuka TUI modern berbasis Textual (ID/EN)
 │   ├── billing.py                  # Inti Billing 9.1.0, FridaBridge, StateStore, StageController
-│   ├── device.py                   # Manajemen MuMu Player ADB, ROOT, frida-server
-│   └── tools.py                    # Utilitas envcheck, selftest, dan cleanup
+│   ├── device.py                   # Manajemen MuMu Player ADB, ROOT, frida-server, bahasa MuMu
+│   └── tools.py                    # Utilitas envcheck, mumu-lang, selftest, dan cleanup
 ├── images/
 │   ├── terminal-ui-overview.png            # Tangkapan layar dasbor utama GToolKit
 │   ├── terminal-ui-mumu-language.png       # Tangkapan layar modal pengaturan bahasa MuMu
